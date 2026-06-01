@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yerin Jiang - Creative Designer & Tech Enthusiast</title>
+    <style>
+        :root {
+            --primary-color: #6A0DAD; /* 紫色点缀 */
+            --bg-color: #ffffff;
+            --text-main: #1a1a1a;
+            --text-light: #555555;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            line-height: 1.7;
+            background-color: var(--bg-color);
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        /* 全局水波纹背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(120, 165, 230, 0.22) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 60%, rgba(110, 155, 220, 0.18) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 80%, rgba(130, 170, 235, 0.15) 0%, transparent 50%);
+            z-index: -3;
+            pointer-events: none;
+        }
+
+        #waterCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* 导航栏 */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            padding: 1.2rem 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.3rem;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-light);
+            margin-left: 2.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary-color);
+        }
+
+        /* 首页 Hero Section */
+        #home {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        /* 悬挂纸巾菜单 - 高保真还原 */
+        .tissue-menu-container {
+            position: absolute;
+            top: 40px;
+            right: 10%;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 橙色细绳 */
+        .orange-string {
+            width: 2px;
+            height: 60px;
+            background: #ff6b35;
+            box-shadow: 1px 0 2px rgba(0,0,0,0.1);
+        }
+
+        /* 金属卷纸架 */
+        .metal-bar {
+            width: 140px;
+            height: 12px;
+            background: linear-gradient(to bottom, #e0e0e0, #a0a0a0);
+            border-radius: 6px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 纸巾卷主体 */
+        .tissue-roll {
+            width: 130px;
+            background: #fdfdfd;
+            /* 模拟纸张纹理 */
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(0,0,0,0.03) 20px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1), inset 0 0 20px rgba(0,0,0,0.02);
+            transform-origin: top center;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            overflow: hidden;
+            max-height: 60px; /* 默认卷起状态 */
+            cursor: pointer;
+            border-bottom: 1px dashed #ccc; /* 撕裂线效果 */
+        }
+
+        .tissue-roll:hover, .tissue-roll.active {
+            max-height: 350px; /* 展开状态 */
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        /* 菜单标题 (Menu + 箭头) */
+        .roll-header {
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .arrow-down {
+            margin-top: 5px;
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+
+        .tissue-roll:hover .arrow-down { transform: translateY(3px); }
+
+        /* 导航选项 */
+        .nav-options {
+            padding: 10px 0;
+            opacity: 0;
+            transition: opacity 0.3s ease 0.1s;
+        }
+
+        .tissue-roll:hover .nav-options { opacity: 1; }
+
+        .nav-option {
+            display: block;
+            padding: 12px 0;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .nav-option:last-child { border-bottom: none; }
+        .nav-option:hover {
+            color: #ff6b35;
+            background: rgba(255, 107, 53, 0.05);
+            letter-spacing: 1px;
+        }
+
+        /* 3D 键盘按键装饰 */
+        .key-3d {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            box-shadow: 0 6px 0 #ccc, 0 12px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--text-light);
+            animation: float-key 4s ease-in-out infinite;
+            z-index: 0;
+            transition: all 0.1s;
+            cursor: pointer;
+        }
+
+        .key-3d:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #ccc, 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .k1 { top: 25%; left: 12%; transform: rotate(-15deg); animation-delay: 0s; font-size: 1.8rem; }
+        .k2 { bottom: 20%; right: 15%; width: 60px; height: 60px; transform: rotate(10deg); animation-delay: 1.5s; font-size: 1.5rem; }
+
+        /* Layered Elements - 堆叠纸张与便利贴 */
+        .stacked-paper {
+            position: fixed;
+            width: 140px;
+            height: 180px;
+            background: white;
+            border: 1px solid #f0f0f0;
+            box-shadow: 2px 2px 0 #eee, 4px 4px 0 #e5e5e5, 6px 6px 15px rgba(0,0,0,0.05);
+            z-index: -1;
+            opacity: 0.6;
+        }
+        .sp-1 { bottom: 5%; right: 8%; transform: rotate(5deg); }
+        .sp-2 { top: 20%; left: 5%; transform: rotate(-8deg); }
+
+        .sticky-note {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            background: #ffeb3b;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+            z-index: -1;
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .sn-1 { bottom: 15%; left: 12%; transform: rotate(-12deg); background: #ff9ff3; }
+        .sn-2 { top: 30%; right: 10%; transform: rotate(8deg); background: #54a0ff; }
+
+        /* Magazine Fan Layout - 扇形杂志堆叠 */
+        .magazine-fan {
+            position: absolute;
+            bottom: 14%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 200px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .mag-slot {
+            position: absolute;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+        }
+
+        .mag-slot:hover .mag-card {
+            transform: translateY(-15px) scale(1.05) !important;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            z-index: 20 !important;
+        }
+
+        .mag-card {
+            width: 95px;
+            height: 140px;
+            background: white;
+            border-radius: 2px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.10);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .mag-cover {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        /* 错落堆叠定位 - 扇形散开 */
+        .m1 { 
+            left: 20px; 
+            bottom: -30px; 
+            transform: rotate(-40deg); 
+            z-index: 1;
+            opacity: 0;
+            animation: flyIn1 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s forwards;
+        }
+        .m1 .mag-cover { background: #1a1a1a; color: white; }
+        
+        .m2 { 
+            left: 100px; 
+            bottom: 0px; 
+            transform: rotate(-15deg); 
+            z-index: 2;
+            opacity: 0;
+            animation: flyIn2 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s forwards;
+        }
+        .m2 .mag-cover { background: #f5f5f5; color: #333; border-bottom: 2px solid #ddd; }
+
+        .m3 { 
+            left: 180px; 
+            bottom: -20px; 
+            transform: rotate(10deg); 
+            z-index: 3;
+            opacity: 0;
+            animation: flyIn3 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s forwards;
+        }
+        .m3 .mag-cover { background: #ffeaa7; color: #333; }
+
+        .m4 { 
+            left: 280px; 
+            bottom: 10px; 
+            transform: rotate(-25deg); 
+            z-index: 4;
+            opacity: 0;
+            animation: flyIn4 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s forwards;
+        }
+        .m4 .mag-cover { background: #ffffff; color: #1a1a1a; border: 1px solid #eee; }
+
+        .m5 { 
+            left: 400px; 
+            bottom: -10px; 
+            transform: rotate(30deg); 
+            z-index: 3;
+            opacity: 0;
+            animation: flyIn5 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 1.1s forwards;
+        }
+        .m5 .mag-cover { background: #fab1a0; color: #333; }
+
+        .m6 { 
+            left: 480px; 
+            bottom: -40px; 
+            transform: rotate(50deg); 
+            z-index: 2;
+            opacity: 0;
+            animation: flyIn6 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 1.3s forwards;
+        }
+        .m6 .mag-cover { background: #81ecec; color: #333; }
+
+        /* 翻开的杂志 - 增加内页细节 */
+        .mag-open {
+            width: 155px;
+            height: 120px;
+            background: #fdfdfd;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: absolute;
+            left: 220px;
+            bottom: 10px;
+            transform: rotate(-5deg);
+            z-index: 5;
+            border-radius: 4px;
+            display: flex;
+            overflow: hidden;
+            pointer-events: auto;
+            cursor: pointer;
+            transition: all 0.4s;
+            opacity: 0;
+            animation: magOpenFloat 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s forwards;
+        }
+        
+        .mag-open:hover {
+            transform: rotate(-5deg) translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.15);
+        }
+
+        .page-left, .page-right {
+            width: 50%;
+            height: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .page-left {
+            border-right: 1px solid #eee;
+            background: linear-gradient(to right, #eee, white);
+        }
+        .page-right {
+            background: linear-gradient(to left, #eee, white);
+        }
+        .text-line {
+            height: 6px;
+            background: #ddd;
+            margin-bottom: 6px;
+            border-radius: 2px;
+        }
+        .text-line.short { width: 60%; }
+        .text-line.title { width: 40%; background: #bbb; height: 10px; margin-bottom: 10px; }
+
+        /* 散落的小纸片 */
+        .paper-scrap {
+            position: absolute;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            pointer-events: auto;
+        }
+        .ps-1 {
+            width: 60px;
+            height: 40px;
+            left: 150px;
+            bottom: 60px;
+            transform: rotate(20deg);
+            z-index: 6;
+            opacity: 0;
+            animation: paperFloat1 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s forwards;
+        }
+        .ps-2 {
+            width: 80px;
+            height: 50px;
+            right: 80px;
+            bottom: 20px;
+            transform: rotate(-15deg);
+            z-index: 4;
+            opacity: 0;
+            animation: paperFloat2 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s forwards;
+        }
+
+        /* 杂志飘入动画 - 从不同方向飞入 */
+        @keyframes flyIn1 {
+            0% {
+                opacity: 0;
+                transform: translate(-200px, -150px) rotate(-80deg) scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(-40deg) scale(1);
+            }
+        }
+
+        @keyframes flyIn2 {
+            0% {
+                opacity: 0;
+                transform: translate(-150px, 200px) rotate(-60deg) scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(-15deg) scale(1);
+            }
+        }
+
+        @keyframes flyIn3 {
+            0% {
+                opacity: 0;
+                transform: translate(0px, -250px) rotate(-30deg) scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(10deg) scale(1);
+            }
+        }
+
+        @keyframes flyIn4 {
+            0% {
+                opacity: 0;
+                transform: translate(150px, 200px) rotate(20deg) scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(-25deg) scale(1);
+            }
+        }
+
+        @keyframes flyIn5 {
+            0% {
+                opacity: 0;
+                transform: translate(200px, -150px) rotate(80deg) scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(30deg) scale(1);
+            }
+        }
+
+        @keyframes flyIn6 {
+            0% {
+                opacity: 0;
+                transform: translate(250px, 100px) rotate(100deg) scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(50deg) scale(1);
+            }
+        }
+
+        /* 纸片飘动动画 */
+        @keyframes paperFloat1 {
+            0% {
+                opacity: 0;
+                transform: translate(-100px, -80px) rotate(-40deg) scale(0.6);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(20deg) scale(1);
+            }
+        }
+
+        @keyframes paperFloat2 {
+            0% {
+                opacity: 0;
+                transform: translate(120px, 100px) rotate(-60deg) scale(0.6);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(-15deg) scale(1);
+            }
+        }
+
+        /* 翻开杂志的飘入动画 */
+        @keyframes magOpenFloat {
+            0% {
+                opacity: 0;
+                transform: translate(0px, -200px) rotate(-45deg) scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(-5deg) scale(1);
+            }
+        }
+
+        @keyframes float-key {
+            0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+            50% { transform: translateY(-12px) rotate(var(--r, 0deg)); }
+        }
+
+        h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            margin-bottom: 2.5rem;
+            font-weight: 300;
+            max-width: 600px;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background-color: var(--text-main);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: visible;
+        }
+
+        .btn-primary:hover {
+            background-color: #333;
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95) translateY(2px);
+        }
+
+        /* 滑动条按钮样式 */
+        .slide-button-container {
+            width: 320px;
+            margin: 0 auto;
+        }
+
+        .slide-track {
+            position: relative;
+            width: 100%;
+            height: 56px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+        }
+
+        .slide-track:hover {
+            box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+        }
+
+        .slide-text {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .slide-thumb {
+            position: absolute;
+            left: 6px;
+            width: 44px;
+            height: 44px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1a1a1a;
+            cursor: grab;
+            transition: transform 0.1s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .slide-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+
+        .slide-thumb svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* 点击炸出的星星特效 */
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #ff6b35;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkle-anim 0.6s ease-out forwards;
+        }
+
+        @keyframes sparkle-anim {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="waterCanvas"></canvas>
+
+    <!-- 导航栏 -->
+    <nav>
+        <a href="index.html" class="logo">Yerin.</a>
+    </nav>
+
+    <!-- 首页 -->
+    <section id="home">
+        <div class="tissue-menu-container">
+            <div class="orange-string"></div>
+            <div class="metal-bar"></div>
+            <div class="tissue-roll" onclick="this.classList.toggle('active')">
+                <div class="roll-header">
+                    MENU
+                    <span class="arrow-down">↓</span>
+                </div>
+                <div class="nav-options">
+                    <a href="index.html" class="nav-option">Home</a>
+                    <a href="about.html" class="nav-option">About</a>
+                    <a href="works.html" class="nav-option">Works</a>
+                    <a href="contact.html" class="nav-option">Contact</a>
+                </div>
+            </div>
+        </div>
+
+        <h1>Creative Designer &<br>Tech Enthusiast</h1>
+        <p class="subtitle">Crafting playful, functional experiences at the intersection of design and technology.</p>
+        
+        <!-- 滑动条按钮 -->
+        <div class="slide-button-container" style="margin-bottom: 2rem;">
+            <div class="slide-track">
+                <span class="slide-text">Step into my creative world</span>
+                <div class="slide-thumb" id="slideThumb">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部错落堆叠的杂志堆 -->
+        <div class="magazine-fan">
+            <!-- 散落的纸片 -->
+            <div class="paper-scrap ps-1"></div>
+            <div class="paper-scrap ps-2"></div>
+
+            <!-- 6 本闭合的杂志，错落扇形排列 -->
+            <div class="mag-slot m1">
+                <div class="mag-card">
+                    <div class="mag-cover" style="font-size: 1.5rem; font-family: serif;">ID</div>
+                </div>
+            </div>
+            <div class="mag-slot m2">
+                <div class="mag-card">
+                    <div class="mag-cover" style="font-size: 0.65rem; color: #333; flex-direction: column; gap: 4px; align-items: flex-start; padding: 12px;">
+                        <span style="font-weight: 800; letter-spacing: 2px;">DESIGN</span>
+                        <span style="font-size: 0.5rem; font-weight: 400; line-height: 1.3;">Exploring the creative process from concept to reality.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="mag-slot m3">
+                <div class="mag-card">
+                    <div class="mag-cover" style="font-size: 0.7rem; color: #333; flex-direction: column; gap: 3px;">
+                        <span style="font-weight: 800;">DESIGN</span>
+                        <span style="font-size: 0.55rem;">BRAND IDENTITY</span>
+                    </div>
+                </div>
+            </div>
+            <div class="mag-slot m4">
+                <div class="mag-card">
+                    <div class="mag-cover" style="font-size: 0.7rem; color: #1a1a1a; flex-direction: column; gap: 3px;">
+                        <span style="font-weight: 800; font-family: serif;">TYPOGRAPHY</span>
+                        <span style="font-size: 0.55rem;">DESIGN</span>
+                    </div>
+                </div>
+            </div>
+            <div class="mag-slot m5">
+                <div class="mag-card">
+                    <div class="mag-cover" style="font-size: 0.7rem; flex-direction: column; gap: 3px;">
+                        <span style="font-weight: 800;">VISUAL</span>
+                        <span style="font-size: 0.65rem;">LANGUAGE</span>
+                    </div>
+                </div>
+            </div>
+            <div class="mag-slot m6">
+                <div class="mag-card">
+                    <div class="mag-cover" style="font-size: 0.65rem; flex-direction: column; gap: 3px;">
+                        <span style="font-weight: 800;">ART</span>
+                        <span style="font-size: 0.6rem;">DESIGN</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1 本翻开的杂志，露出内页 -->
+            <div class="mag-open">
+                <div class="page-left">
+                    <div class="text-line title"></div>
+                    <div class="text-line"></div>
+                    <div class="text-line"></div>
+                    <div class="text-line short"></div>
+                    <div class="text-line"></div>
+                    <div class="text-line short"></div>
+                </div>
+                <div class="page-right">
+                    <div class="text-line title"></div>
+                    <div class="text-line"></div>
+                    <div class="text-line short"></div>
+                    <div class="text-line"></div>
+                    <div class="text-line"></div>
+                    <div class="text-line short"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 水波纹动画
+        const canvas = document.getElementById('waterCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let ripples = [];
+        
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        
+        window.addEventListener('resize', resize);
+        resize();
+        
+        // 创建水波
+        function createRipple(x, y) {
+            ripples.push({
+                x: x,
+                y: y,
+                radius: 0,
+                maxRadius: Math.random() * 200 + 150,
+                speed: Math.random() * 0.8 + 0.5,
+                opacity: Math.random() * 0.20 + 0.15
+            });
+        }
+        
+        // 自动创建水波
+        function autoCreateRipple() {
+            const x = Math.random() * width;
+            const y = Math.random() * height;
+            createRipple(x, y);
+            setTimeout(autoCreateRipple, Math.random() * 1500 + 500);
+        }
+        
+        autoCreateRipple();
+        
+        // 动画循环
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // 绘制每个水波
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const ripple = ripples[i];
+                
+                // 更新半径
+                ripple.radius += ripple.speed;
+                
+                // 计算当前透明度（随半径增加而减少）
+                const progress = ripple.radius / ripple.maxRadius;
+                const currentOpacity = ripple.opacity * (1 - progress);
+                
+                if (currentOpacity <= 0) {
+                    ripples.splice(i, 1);
+                    continue;
+                }
+                
+                // 绘制水波
+                ctx.beginPath();
+                ctx.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(120, 165, 230, ${currentOpacity})`;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                // 绘制内圈
+                if (ripple.radius > 10) {
+                    ctx.beginPath();
+                    ctx.arc(ripple.x, ripple.y, ripple.radius * 0.7, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(120, 165, 230, ${currentOpacity * 0.7})`;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                
+                // 绘制更内圈
+                if (ripple.radius > 20) {
+                    ctx.beginPath();
+                    ctx.arc(ripple.x, ripple.y, ripple.radius * 0.4, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(120, 165, 230, ${currentOpacity * 0.5})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+
+        // 滑动条按钮交互逻辑
+        const slideThumb = document.getElementById('slideThumb');
+        const slideTrack = document.querySelector('.slide-track');
+        let isDragging = false;
+        let startX = 0;
+        let currentX = 6;
+        const trackWidth = slideTrack.offsetWidth;
+        const thumbWidth = 44;
+        const maxDistance = trackWidth - thumbWidth - 12;
+
+        function startDrag(e) {
+            isDragging = true;
+            startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+            slideThumb.style.transition = 'none';
+        }
+
+        function onDrag(e) {
+            if (!isDragging) return;
+            
+            const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const deltaX = clientX - startX;
+            currentX = Math.max(6, Math.min(6 + deltaX, maxDistance));
+            
+            slideThumb.style.left = currentX + 'px';
+            
+            // 检查是否滑到终点
+            if (currentX >= maxDistance - 5) {
+                isDragging = false;
+                // 延迟 500ms 后跳转，让用户看到完成状态
+                setTimeout(() => {
+                    window.location.href = 'about.html';
+                }, 500);
+            }
+        }
+
+        function endDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            // 如果没有滑到终点，滑块回弹到起始位置
+            if (currentX < maxDistance - 5) {
+                slideThumb.style.transition = 'left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                slideThumb.style.left = '6px';
+                currentX = 6;
+            }
+        }
+
+        // 鼠标事件
+        slideThumb.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', onDrag);
+        document.addEventListener('mouseup', endDrag);
+
+        // 触摸事件（移动端）
+        slideThumb.addEventListener('touchstart', startDrag, { passive: true });
+        document.addEventListener('touchmove', onDrag, { passive: true });
+        document.addEventListener('touchend', endDrag);
+    </script>
+</body>

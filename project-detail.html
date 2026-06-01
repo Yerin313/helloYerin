@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Detail - Yerin Jiang</title>
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --bg-color: #ffffff;
+            --text-main: #1a1a1a;
+            --text-light: #555555;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            line-height: 1.7;
+            background-color: var(--bg-color);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        nav {
+            position: fixed; top: 0; width: 100%; background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px); z-index: 1000; padding: 1.2rem 8%;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .logo { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.5px; text-decoration: none; color: var(--text-main); }
+        .nav-links a { text-decoration: none; color: var(--text-light); margin-left: 2.5rem; font-size: 0.95rem; font-weight: 500; transition: all 0.3s ease; }
+        .nav-links a:hover { color: var(--primary-color); }
+
+        .page-nav-home {
+            position: fixed;
+            top: 1.5rem;
+            left: 8%;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-decoration: none;
+            z-index: 1001;
+            transition: color 0.3s;
+        }
+        .page-nav-home:hover { color: var(--primary-color); }
+
+        main { padding-top: 120px; min-height: 100vh; padding-bottom: 5rem; }
+        
+        .detail-container { max-width: 900px; margin: 0 auto; padding: 4rem 10%; }
+        
+        .project-header { margin-bottom: 3rem; }
+        .project-title { font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 1.5rem; }
+        .project-desc { font-size: 1.1rem; color: var(--text-light); line-height: 1.8; white-space: pre-line; }
+
+        .showcase-item {
+            width: 100%;
+            margin-bottom: 4rem;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        /* Horizontal layout for p7 boards */
+        .horizontal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        .horizontal-grid .showcase-item {
+            margin-bottom: 0;
+        }
+
+        .showcase-item img { width: 100%; height: auto; display: block; }
+
+        .item-intro {
+            margin-top: 2rem;
+            padding: 0 1rem;
+        }
+        .item-intro h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+        .item-intro p {
+            font-size: 1rem;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+
+        /* 3D Carousel Styles */
+        .carousel-container {
+            perspective: 1000px;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 4rem 0;
+            overflow: visible;
+        }
+
+        .carousel-track {
+            position: relative;
+            width: 150px;
+            height: 200px;
+            transform-style: preserve-3d;
+            animation: rotate-carousel 40s linear infinite;
+        }
+
+        .carousel-item {
+            position: absolute;
+            width: 150px;
+            height: 200px;
+            left: 0;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 
+                0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+                0 2px 4px -1px rgba(0, 0, 0, 0.06),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            backface-visibility: hidden;
+        }
+
+        .carousel-item img {
+            width: 85%;
+            height: 85%;
+            object-fit: contain;
+            pointer-events: none;
+            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.15));
+            transform: translateZ(1px); /* Lift image slightly above card bg */
+        }
+
+        .carousel-item:hover {
+            z-index: 1000 !important;
+            transform: translateZ(400px) scale(1.8) !important;
+            background: white;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.25),
+                0 0 0 1px rgba(0, 0, 0, 0.05);
+        }
+
+        .carousel-container:hover .carousel-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes rotate-carousel {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        /* Lantern Showcase Grid */
+        .lantern-showcase-grid {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 2rem;
+            margin-top: 2rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .lantern-showcase-grid::-webkit-scrollbar {
+            display: none;
+        }
+        .lantern-showcase-grid::-webkit-scrollbar-button {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+
+        .lantern-card {
+            flex: 0 0 auto;
+            min-width: 250px;
+            width: 300px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .lantern-card .showcase-item {
+            width: 100%;
+            margin-bottom: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .lantern-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        /* Number Card Carousel */
+        .number-carousel-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin: 4rem auto;
+            overflow: hidden;
+            height: 420px;
+        }
+
+        .number-carousel-track {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            gap: 2rem;
+            animation: scroll-carousel 10s linear infinite;
+        }
+
+        .number-carousel-container:hover .number-carousel-track {
+            animation-play-state: paused;
+        }
+
+        .number-card {
+            flex: 0 0 280px;
+            height: 380px;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .number-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #f0f0f0;
+        }
+
+        .number-card:hover {
+            transform: scale(1.08);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        @keyframes scroll-carousel {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* 3D Ring Carousel Styles */
+        .ring-carousel-wrapper {
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            margin: 4rem auto;
+            position: relative;
+            perspective: 1200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8f8f8;
+            border-radius: 20px;
+        }
+
+        .ring-track {
+            width: 200px;
+            height: 280px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: ring-rotate 60s linear infinite;
+        }
+
+        .ring-track.tilted {
+            animation: ring-rotate-tilted 60s linear infinite;
+        }
+
+        @keyframes ring-rotate {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        @keyframes ring-rotate-tilted {
+            from { transform: rotateX(-15deg) rotateY(0deg); }
+            to { transform: rotateX(-15deg) rotateY(360deg); }
+        }
+
+        .ring-track:hover {
+            animation-play-state: paused;
+        }
+
+        .ring-item {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+        }
+
+        .ring-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .ring-item:hover {
+            transform: scale(1.4) translateZ(200px) !important;
+            z-index: 100;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+
+        .view-toggle {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 50;
+        }
+
+        .view-toggle:hover {
+            background: #333;
+            color: white;
+            border-color: #333;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 3rem;
+            padding: 0.8rem 1.5rem;
+            background: white;
+            border-radius: 50px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .back-link:hover { 
+            color: var(--primary-color); 
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .project-title { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="page-nav-home">← Home</a>
+        <a href="javascript:history.back()" class="page-nav-back" style="position: fixed; top: 1.5rem; right: 8%; font-size: 0.9rem; font-weight: 600; color: var(--text-light); text-decoration: none; z-index: 1001; transition: color 0.3s;">Back to List →</a>
+    </nav>
+
+    <main>
+        <div class="detail-container">
+            <div class="project-header">
+                <h1 class="project-title" id="p-title">Project Title</h1>
+                <p class="project-desc" id="p-desc">Project description goes here.</p>
+            </div>
+            
+            <div id="p-content">
+                <!-- Dynamic content will be loaded by JS -->
+            </div>
+
+            <a href="works.html" class="back-link">← Back to Selected Works</a>
+        </div>
+    </main>
+
+    <script>
+        const projects = {
+            // Poster & Graphic Design
+            'p1': { 
+                title: "Acid Poster Series", 
+                desc: "This series is a visual exploration of acid graphics, defined by high-contrast colors, glitch textures, and surreal compositions. It pairs two opposing aesthetics—warm psychedelia and cool cyberpunk—to create a dialogue between emotional intensity and technological alienation.",
+                items: [
+                    {
+                        img: "酸性海报1.png",
+                        title: "Cyber Acid Robot",
+                        desc: "Rooted in cyberpunk acid aesthetics, this poster uses a monochromatic purple palette and glitch-inspired textures to depict a mechanical figure in a neon-drenched dystopia. The cool, desaturated tones evoke a sense of technological alienation, while fragmented typography and static effects reinforce the theme of digital decay and rebellion."
+                    },
+                    {
+                        img: "酸性海报2.png",
+                        title: "Warm Surreal Flame Portrait",
+                        desc: "This poster embraces the psychedelic side of acid graphics, using vibrant orange and flame-like textures to render a surreal portrait. The warm, luminous tones and flowing forms create a dreamlike atmosphere, evoking themes of passion, vitality, and unrestrained consciousness."
+                    }
+                ]
+            },
+            'p2': { 
+                title: "Poster Style Exploration", 
+                desc: "This poster series explores two contrasting graphic design aesthetics: the structured minimalism of the Swiss style and the vibrant maximalism of Memphis design. It examines how different visual languages convey distinct emotions and tones.",
+                items: [
+                    {
+                        img: "孟菲斯海报1.png",
+                        title: "Memphis Maximalism",
+                        desc: "This Memphis-style poster uses bold colors, playful patterns, and whimsical illustrations to celebrate joy and creativity. Inspired by 1980s postmodern design, it features a lively composition of fruit, ice cream, and geometric elements, embodying the movement’s rejection of rigid rules and embrace of fun."
+                    },
+                    {
+                        img: "瑞士2_画板 1.png",
+                        title: "Swiss Minimalism",
+                        desc: "This Swiss-style poster embraces grid-based composition, clean typography, and high-contrast visuals. Centered around a dynamic liquid form, it uses limited colors and structured text to create a sense of order, clarity, and modernity, reflecting the core principles of the International Typographic Style."
+                    }
+                ]
+            },
+            
+            // Motion & Dynamic Effects
+            'p3': { 
+                title: "Color Harmony Poster Series", 
+                desc: "This series explores the fundamentals of color theory through three graphic posters. Each design focuses on a different color harmony rule — monochromatic, complementary, and analogous — to demonstrate how color temperature, contrast, and saturation shape visual emotion and readability.",
+                items: [
+                    {
+                        img: "数字化造型色彩三张海报 [已恢复]_画板 1.png",
+                        title: "Monochromatic Harmony",
+                        desc: "A monochromatic design using variations of yellow tones to create depth and unity. It demonstrates how a single hue, paired with shape and texture, can form a balanced and energetic composition."
+                    },
+                    {
+                        img: "数字化造型色彩三张海报 [已恢复]-02.png",
+                        title: "Complementary Harmony",
+                        desc: "A complementary color scheme using pink and green to create high contrast and visual impact. This design explores how opposing colors bring vibrancy and attention to geometric forms."
+                    },
+                    {
+                        img: "数字化造型色彩三张海报 [已恢复]-03.png",
+                        title: "Analogous Harmony",
+                        desc: "An analogous palette of warm red-pink tones that flow naturally together. The design uses gradual color shifts to build a cohesive, harmonious rhythm across the composition."
+                    }
+                ]
+            },
+            'p4': { 
+                title: "Rice & Fish: Lishui Food Culture", 
+                desc: "This series is inspired by the traditional rice-fish symbiosis heritage of Lishui, Zhejiang. The four works — three main posters and one design layout — explore themes of \"Rice Fragrance & Fish,\" \"Rime & Rice Aroma,\" and \"Delicacy of Fish & Rice.\" Using a soft ink-wash style, they showcase the profound agricultural culture, seasonal farming rituals, and delicious culinary heritage of Lishui.",
+                items: [
+                    {
+                        img: "米兰海报最终1.png",
+                        title: "Rice Fragrance & Fish",
+                        desc: "Focuses on the idyllic scene of rice planting and fish farming in Lishui's paddies. The fresh ink-wash visuals highlight the natural symbiosis between rice and fish."
+                    },
+                    {
+                        img: "米兰海报最终2.png",
+                        title: "Rime & Rice Aroma",
+                        desc: "Depicts the traditional rice processing and harvesting rituals. Warm yellow tones convey the essence of harvest and the rich aroma of local rice."
+                    },
+                    {
+                        img: "米兰海报最终3.png",
+                        title: "Delicacy of Fish & Rice",
+                        desc: "Showcases the authentic local cuisine made from fresh fish and rice. It presents the delicious taste and cultural heritage of Lishui's water town food."
+                    },
+                    {
+                        img: "米兰海报展板.jpg",
+                        title: "Design Overview",
+                        desc: "A comprehensive layout that unifies the color palette, design elements, and creative concept of the entire series, presenting the full project vision."
+                    }
+                ]
+            },
+            'p5': { 
+                title: "Lion’s Rhythm Reborn", 
+                desc: "This work reimagines traditional guardian lion motifs through modern graphic design, including stylized mascots, visual elements, and interactive prototypes. It balances cultural heritage with contemporary aesthetics, aiming to bring new life to this traditional symbol in the digital age.",
+                img: "石狮子展板.jpg最终_画板 1.jpg"
+            },
+            'p6': { 
+                title: "Zhejiang Intangible Cultural Heritage Series", 
+                desc: "A fresh take on Zhejiang celadon ware, bringing its timeless elegance to a futuristic visual language.",
+                items: [
+                    {
+                        img: "浙江文旅剑吧_画板 1.png",
+                        title: "Forged in Code: Longquan Sword",
+                        desc: "A futuristic reimagining of the iconic Longquan sword, blending traditional craftsmanship with digital aesthetics."
+                    },
+                    {
+                        img: "浙江文旅石雕吧_画板 1.png",
+                        title: "Stone Crystal: Zhejiang Stone Carving",
+                        desc: "A digital tribute to Zhejiang stone carving, merging traditional artistry with vibrant, futuristic visuals."
+                    },
+                    {
+                        img: "浙江文旅青瓷吧_画板 1.png",
+                        title: "Ceramic Core: Zhejiang Celadon",
+                        desc: "A fresh take on Zhejiang celadon ware, bringing its timeless elegance to a futuristic visual language."
+                    }
+                ]
+            },
+            'p7': { 
+                title: "Huadeng: Reflections of Ancient Palaces", 
+                desc: "A generative digital interpretation of traditional Chinese palace lanterns, blending classical aesthetics with modern code-driven design. The work reimagines Huadeng culture through modular elements and algorithmic randomness, bringing timeless Eastern elegance into a futuristic visual language.",
+                items: [
+                    {
+                        img: "花灯展板1.png",
+                        title: "展板 1",
+                        desc: ""
+                    },
+                    {
+                        img: "花灯展板2.png",
+                        title: "展板 2",
+                        desc: ""
+                    }
+                ],
+                gallery: [
+                    "完成版-05.png", "完成版-06.png", "完成版-07.png", "完成版-08.png", "完成版-09.png",
+                    "完成版-15.png", "完成版-16.png", "完成版-17.png", "完成版-18.png", "完成版-19.png"
+                ]
+            },
+            
+            // Video & Creative Editing
+            'v1': { 
+                title: "Auto Show 2028 | A Visual Odyssey", 
+                desc: "A dynamic automotive ad project crafted for the future. This piece blends high-octane motion graphics with cinematic lighting to create an immersive visual experience.\n\nCreated using a combination of After Effects for precise motion control and Premiere Pro / CapCut for seamless editing, the project explores the fusion of advanced automotive design and futuristic aesthetics.\n\nFrom the sleek neon outlines to the dramatic reveal of supercars, every frame is designed to evoke speed, luxury, and innovation.", 
+                video: "auto-show-commercial.mp4"
+            },
+            'v2': { 
+                title: "Ningbo Port: Voyage of Hope", 
+                desc: "This is a fully AI-driven narrative short film that visualizes the grandeur of Ningbo Port and the symbolic meaning of maritime trade.\n\nFrom the initial creative concept and scene description, to the generation of all footage and the final edit, this project leverages AI video generation tools to build the entire visual world: the bustling port cranes, the container ship sailing at sunset, and the vast open sea.\n\nI then refined the work with post-production adjustments using editing software, fine-tuning the color grading, pacing, and transitions to strengthen the cinematic atmosphere and emotional rhythm.\n\nThis work demonstrates my abilities in:\n\n• AI-Assisted Creative Direction: Using prompts to translate abstract concepts (\"port, hope, sunset voyage\") into complete visual narratives.\n\n• Prompt Engineering & Scene Control: Guiding AI to generate consistent, high-quality footage that matches the cinematic vision.\n\n• Post-Production & Rhythm Design: Refining AI-generated content into a cohesive story with pacing, color grading, and audio-visual synchronization.\n\n• Conceptual Storytelling: Translating themes of hope, exploration, and global connection into visual language.", 
+                video: "ningbo-port.mp4"
+            },
+            
+            // Photography & Visual Storytelling
+            'ph1': { 
+                title: "Humanities & Street", 
+                desc: "A visual exploration of urban life and human connection.",
+                items: [
+                    {
+                        img: "人文1.jpg",
+                        title: "Urban Rhythm I",
+                        desc: "Capturing the dynamic flow of city life."
+                    },
+                    {
+                        img: "人文2.jpg",
+                        title: "Urban Rhythm II",
+                        desc: "Moments of stillness amidst the chaos."
+                    },
+                    {
+                        img: "人文3.jpg",
+                        title: "Urban Rhythm III",
+                        desc: "The interplay of light and shadow in daily routines."
+                    }
+                ]
+            },
+            'ph2': { 
+                title: "Landscape & Nature", 
+                desc: "Exploring the tranquility and grandeur of the natural world.",
+                items: [
+                    {
+                        img: "风景1.jpg",
+                        title: "Silent Peaks I",
+                        desc: "The majestic presence of mountains at dawn."
+                    },
+                    {
+                        img: "风景2.jpg",
+                        title: "Silent Peaks II",
+                        desc: "Mist rolling through the valley."
+                    },
+                    {
+                        img: "风景3.jpg",
+                        title: "Silent Peaks III",
+                        desc: "The golden hour touching the horizon."
+                    }
+                ]
+            },
+            
+            // Motion & Dynamic Effects
+            'm1': { 
+                title: "Deconstructed Lantern: Dynamic Reassembly", 
+                desc: "Deconstructing traditional lantern elements, reassembled into unique designs via interactive generative motion.",
+                sections: [
+                    {
+                        title: "Design Statement",
+                        content: "Hua Deng Ying Que Ying is an NFT creation that blends traditional Chinese palace lantern art with modern digital technology. The work adopts a modular design concept, breaking the lantern into four independent components: the top, body, tassel, and core pattern, each with 10 different design options.<br><br>In terms of visual presentation, the work strictly follows traditional Chinese aesthetic principles: the patterns on the lantern body are derived from classic designs in the Palace Museum's collection, digitally redrawn for the project. Technically, the interactive system is developed with Processing. Core algorithms include a lucky number locking mechanism based on user input, a pseudo-random number generator to ensure combinatorial diversity, and automatic image synthesis and export functions. Notably, the patterns on the lantern body adopt a \"floral acid processing\" visual treatment, integrating the aesthetic language of the digital age."
+                    },
+                    {
+                        title: "Interactive Experience",
+                        content: "The interaction flow is carefully designed to provide users with an immersive digital art creation experience. On first launch, the system prompts the user to enter a lucky number between 1 and 10, which will be permanently linked to a specific core pattern component. For example, entering \"4\" and pressing Enter will lock the lantern body with the pomegranate flower pattern.<br><br>After confirming the selection, the user enters the main creation interface. Each mouse click triggers an intelligent recombination algorithm: the system randomly selects one design from each of the 10 lantern tops, 10 backgrounds, and 10 tassels, and automatically synthesizes them with the user's fixed core pattern.<br><br>To enhance interaction fun, we have designed the following features:<br>1. Real-time preview mechanism: all combination changes are visible instantly;<br>2. Press ESC to return to reselect the lucky number at any time, while previously generated works will be retained;<br>3. Automatic naming and storage system: works are saved in the format \"NFT_XX.png\" to ensure the creation process is traceable.<br><br>All component designs contain traditional auspicious meanings, waiting for users to explore and discover."
+                    }
+                ],
+                showcase: [
+                    { img: "首图.png", type: "process" },
+                    { img: "过程.png", type: "process" }
+                ],
+                gallery: [
+                    "33.PNG", "44.PNG", "55.PNG", "66.PNG", "77.PNG", "88.PNG", "99.PNG", "1010.PNG",
+                    "111.JPG", "222.JPG", "333.JPG", "444.JPG", "555.JPG", "666.JPG", "777.JPG", "888.JPG", "999.JPG",
+                    "1111.JPG", "2222.JPG", "3333.JPG", "4444.JPG", "5555.JPG", "6666.JPG", "7777.JPG", "8888.JPG", "9999.JPG",
+                    "101010.JPG"
+                ],
+                img: "https://via.placeholder.com/900x500/ff6b35/ffffff?text=Deconstructed+Lantern"
+            },
+            'm2': { 
+                title: "Natural Quadrant", 
+                desc: "This interactive generative work explores the abstract forms of natural elements including sand, flowers and wind. Through real‑time gesture‑driven motion, fluid gradients and dynamic particle effects, it visualizes the invisible power of nature. Users can interact with flowing sand grains, blooming floral forms and wind‑driven lines via hand gestures, building an immersive connection between human perception and natural vitality.", 
+                subtitle: "Procedural Generation",
+                media: [
+                    { src: "花.mp4", type: "video" },
+                    { src: "风.mp4", type: "video" },
+                    { src: "沙.mp4", type: "video" }
+                ],
+                screenshots: [
+                    "屏幕截图 2025-10-27 121422.png",
+                    "屏幕截图 2026-05-17 143650.png",
+                    "屏幕截图 2026-05-17 143837.png"
+                ],
+                displayBoard: "自然展板.png",
+                extensionTitle: "Extension Design",
+                extensionDesc: "Based on the original interactive installation with ultrasonic sensor, sound sensor and WS‑2812 ring light, this expansion design realizes real‑time color linkage between the ring light and poster visuals.<br><br>By extracting color palettes from three posters of sand, flower and wind via procedural color sampling algorithm, the WS‑2812 ring light dynamically synchronizes gradient hues with the screen posters. It breaks the boundary between physical hardware and digital visuals, deepening the immersive interactive experience of natural‑element generative art.",
+                circuitDiagram: "电路连接图.png",
+                codeSnippet: `#include &lt;Adafruit_NeoPixel.h&gt;\n// 定义引脚\n#define TRIG_PIN 9\n#define ECHO_PIN 10\n#define SOUND_SENSOR_PIN A0\n#define LED_PIN 6\n#define NUM_LEDS 12\n\nAdafruit_NeoPixel strip = Adafruit_NeoPixel(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);\n\nuint32_t pink = strip.Color(255, 20, 147);\nuint32_t blue = strip.Color(0, 0, 255);\nuint32_t yellow = strip.Color(255, 255, 0);\nuint32_t red = strip.Color(255, 0, 0);\n\nunsigned long lastSoundTime = 0;\nunsigned long soundDuration = 0;\nbool isClapDetected = false;\nbool isBlowDetected = false;\nbool isDistanceDetected = false;\nunsigned long lastModeChange = 0;\nint currentMode = 0;\nconst int DISTANCE_THRESHOLD = 20;\nconst unsigned long MODE_TIMEOUT = 3000;\nint currentLed = 0;\nunsigned long lastLedChange = 0;\nconst int LED_CHANGE_INTERVAL = 100;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n  pinMode(SOUND_SENSOR_PIN, INPUT);\n  strip.begin();\n  strip.show();\n}\n\nvoid loop() {\n  checkDistance();\n  checkSound();\n  controlLEDs();\n  checkModeTimeout();\n  delay(50);\n}\n\nvoid checkDistance() {\n  digitalWrite(TRIG_PIN, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n  long duration = pulseIn(ECHO_PIN, HIGH);\n  int distance = duration * 0.034 / 2;\n  if (distance > 0 && distance < DISTANCE_THRESHOLD) {\n    if (!isDistanceDetected) {\n      currentMode = 1;\n      lastModeChange = millis();\n    }\n    isDistanceDetected = true;\n  } else {\n    isDistanceDetected = false;\n  }\n}\n\nvoid checkSound() {\n  int soundValue = analogRead(SOUND_SENSOR_PIN);\n  if (soundValue > 500) {\n    if (lastSoundTime == 0) {\n      lastSoundTime = millis();\n    }\n  } else if (lastSoundTime > 0) {\n    soundDuration = millis() - lastSoundTime;\n    lastSoundTime = 0;\n    if (soundDuration > 50 && soundDuration < 200) {\n      currentMode = 0;\n      lastModeChange = millis();\n      resetBlowMode();\n    } else if (soundDuration >= 200) {\n      currentMode = 2;\n      lastModeChange = millis();\n      resetBlowMode();\n    }\n  }\n}\n\nvoid resetBlowMode() {\n  currentLed = 0;\n  lastLedChange = 0;\n  for (int i = 0; i < NUM_LEDS; i++) {\n    strip.setPixelColor(i, 0, 0, 0);\n  }\n  strip.show();\n}\n\nvoid controlLEDs() {\n  switch (currentMode) {\n    case 0: turnOffLEDs(); break;\n    case 1: alternatingBlink(); break;\n    case 2: sequentialLights(); break;\n  }\n}\n\nvoid turnOffLEDs() {\n  for (int i = 0; i < NUM_LEDS; i++) {\n    strip.setPixelColor(i, 0, 0, 0);\n  }\n  strip.show();\n}\n\nvoid alternatingBlink() {\n  unsigned long currentTime = millis();\n  int blinkState = (currentTime / 500) % 3;\n  for (int i = 0; i < NUM_LEDS; i++) {\n    switch (blinkState) {\n      case 0: strip.setPixelColor(i, pink); break;\n      case 1: strip.setPixelColor(i, blue); break;\n      case 2: strip.setPixelColor(i, yellow); break;\n    }\n  }\n  strip.show();\n}\n\nvoid sequentialLights() {\n  unsigned long currentTime = millis();\n  if (currentTime - lastLedChange >= LED_CHANGE_INTERVAL && currentLed < NUM_LEDS) {\n    uint32_t color;\n    switch (currentLed % 3) {\n      case 0: color = red; break;\n      case 1: color = blue; break;\n      case 2: color = yellow; break;\n    }\n    strip.setPixelColor(currentLed, color);\n    strip.show();\n    currentLed++;\n    lastLedChange = currentTime;\n  }\n}\n\nvoid checkModeTimeout() {\n  if (currentMode != 0 && millis() - lastModeChange > MODE_TIMEOUT) {\n    currentMode = 0;\n    resetBlowMode();\n  }\n}`,
+                hardwarePhoto: "硬件实物图.png",
+                img: "https://via.placeholder.com/900x500/9c27b0/ffffff?text=Natural+Quadrant" 
+            },
+            'm3': { 
+                title: "Four Seasons Interactive Installation", 
+                desc: "This cross‑media generative artwork integrates Arduino hardware interaction with TouchDesigner procedural visual creation.\nEquipped with HC‑SR04 ultrasonic distance sensor, HS‑S05B sound sensor and WS‑2812 ring‑shaped LED light, it maps human behaviors including approaching, blowing and clapping to seasonal visual feedback.\nBy serial communication, the WS‑2812 ring light synchronizes real‑time gradient colors with TouchDesigner's spring‑summer‑autumn‑winter visuals.\nIt constructs an immersive synesthetic experience linking physical interaction and digital generative art.", 
+                interactiveTitle: "Interactive Installation",
+                interactiveImages: [
+                    "装置1.jpg",
+                    "装置2.jpg"
+                ],
+                staticTitle: "Static Display",
+                staticImages: [
+                    "春截图 2025-12-04 200304.png",
+                    "夏截图 2025-12-04 200239.png",
+                    "秋截图 2025-12-04 200151.png",
+                    "冬截图 2025-12-04 200123.png"
+                ],
+                dynamicTitle: "Dynamic Display",
+                dynamicVideos: [
+                    "立春.mp4",
+                    "立秋.mp4",
+                    "立冬.mp4"
+                ],
+                projectionTitle: "Projection Mapping",
+                projectionVideos: [
+                    "立夏投影.mp4",
+                    "立秋投影.mp4",
+                    "立春投影.mp4"
+                ],
+                processingTitle: "Processing",
+                processingImages: [
+                    "过程1.png",
+                    "过程2.png",
+                    "过程3.png",
+                    "过程4.png"
+                ],
+                resultTitle: "Result Presentation",
+                resultVideo: "季节的呼吸.mp4",
+                img: "https://via.placeholder.com/900x500/2196f3/ffffff?text=Four+Seasons+Interactive" 
+            },
+            'm4': { title: "Abstract 3D Loops", desc: "Seamless 3D animations exploring form and texture.", img: "https://via.placeholder.com/900x500/e91e63/ffffff?text=3D+Loop" },
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+        const project = projects[id];
+
+        if (project) {
+            document.getElementById('p-title').innerText = project.title;
+            const descElement = document.getElementById('p-desc');
+            if (project.desc && !project.sections) {
+                descElement.innerText = project.desc;
+                descElement.style.display = 'block';
+            } else {
+                descElement.style.display = 'none';
+            }
+            const contentDiv = document.getElementById('p-content');
+            
+            if (project.video) {
+                contentDiv.innerHTML = `
+                    <div class="showcase-item">
+                        <video controls autoplay muted loop playsinline style="width: 100%; display: block;">
+                            <source src="${project.video}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                `;
+            } else if (project.media && id === 'm2') {
+                let html = `
+                    <div class="horizontal-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem;">
+                `;
+                project.media.forEach(item => {
+                    html += `
+                        <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08);">
+                            <video controls muted loop playsinline style="width: 100%; display: block;">
+                                <source src="${item.src}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                
+                // Add subtitle and screenshots
+                if (project.subtitle) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1.5rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">${project.subtitle}</h3>`;
+                }
+                if (project.screenshots) {
+                    html += `<div class="horizontal-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem;">`;
+                    project.screenshots.forEach(src => {
+                        html += `
+                            <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08);">
+                                <img src="${src}" style="width: 100%; height: auto; display: block; object-fit: cover;">
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+                
+                // Add Display Board section
+                if (project.displayBoard) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1.5rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">Display Board</h3>`;
+                    html += `
+                        <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08); margin-bottom: 3rem;">
+                            <img src="${project.displayBoard}" style="width: 100%; height: auto; display: block; object-fit: cover;">
+                        </div>
+                    `;
+                }
+                
+                // Add Extension Design section
+                if (project.extensionTitle) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">${project.extensionTitle}</h3>`;
+                }
+                if (project.extensionDesc) {
+                    html += `<div style="font-size: 1rem; color: var(--text-light); line-height: 1.8; margin-bottom: 2rem;">${project.extensionDesc}</div>`;
+                }
+                
+                // Add Circuit Diagram
+                if (project.circuitDiagram) {
+                    html += `
+                        <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08); margin-bottom: 3rem;">
+                            <img src="${project.circuitDiagram}" style="width: 100%; height: auto; display: block; object-fit: cover;">
+                        </div>
+                    `;
+                }
+                
+                // Add Code Snippet
+                if (project.codeSnippet) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">Source Code</h3>`;
+                    html += `
+                        <div style="background: #f8f9fa; border-radius: 12px; padding: 1.5rem; overflow-x: auto; margin-bottom: 3rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                            <pre style="font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12px; line-height: 1.6; color: #2d3748; margin: 0; white-space: pre-wrap; word-wrap: break-word;">${project.codeSnippet}</pre>
+                        </div>
+                    `;
+                }
+                
+                // Add Hardware Photo
+                if (project.hardwarePhoto) {
+                    html += `
+                        <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08); margin-bottom: 3rem;">
+                            <img src="${project.hardwarePhoto}" style="width: 100%; height: auto; display: block; object-fit: cover;">
+                        </div>
+                    `;
+                }
+                contentDiv.innerHTML = html;
+            } else if (project.staticImages && id === 'm3') {
+                let html = '';
+                
+                // Add Interactive Installation section
+                if (project.interactiveTitle) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1.5rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">${project.interactiveTitle}</h3>`;
+                }
+                if (project.interactiveImages) {
+                    html += `<div class="horizontal-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 3rem;">`;
+                    project.interactiveImages.forEach(src => {
+                        html += `
+                            <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08);">
+                                <img src="${src}" style="width: 100%; height: auto; display: block; object-fit: cover;">
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+                
+                // Add Static Display section
+                if (project.staticTitle) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1.5rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">${project.staticTitle}</h3>`;
+                }
+                if (project.staticImages) {
+                    html += `<div class="horizontal-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 3rem;">`;
+                    project.staticImages.forEach(src => {
+                        html += `
+                            <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08);">
+                                <img src="${src}" style="width: 100%; height: auto; display: block; object-fit: cover;">
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+
+                // Add Dynamic Display section
+                if (project.dynamicTitle) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1.5rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">${project.dynamicTitle}</h3>`;
+                }
+                if (project.dynamicVideos) {
+                    html += `<div class="horizontal-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem;">`;
+                    project.dynamicVideos.forEach(src => {
+                        html += `
+                            <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08);">
+                                <video controls muted loop playsinline style="width: 100%; height: auto; display: block; object-fit: cover;">
+                                    <source src="${src}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+
+                // Add Projection Mapping section
+                if (project.projectionTitle) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1.5rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">${project.projectionTitle}</h3>`;
+                }
+                if (project.projectionVideos) {
+                    html += `<div class="horizontal-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem;">`;
+                    project.projectionVideos.forEach(src => {
+                        html += `
+                            <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08);">
+                                <video controls muted loop playsinline style="width: 100%; height: auto; display: block; object-fit: cover;">
+                                    <source src="${src}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+
+                // Add Processing section
+                if (project.processingTitle) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1.5rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">${project.processingTitle}</h3>`;
+                }
+                if (project.processingImages) {
+                    html += `<div class="horizontal-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 3rem;">`;
+                    project.processingImages.forEach(src => {
+                        html += `
+                            <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08);">
+                                <img src="${src}" style="width: 100%; height: auto; display: block; object-fit: cover;">
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+
+                // Add Result Presentation section
+                if (project.resultTitle) {
+                    html += `<h3 style="font-size: 0.95rem; font-weight: 600; margin: 3rem 0 1.5rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;">${project.resultTitle}</h3>`;
+                }
+                if (project.resultVideo) {
+                    html += `
+                        <div class="showcase-item" style="border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08); margin-bottom: 3rem;">
+                            <video controls autoplay muted loop playsinline style="width: 100%; height: auto; display: block; object-fit: cover;">
+                                <source src="${project.resultVideo}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    `;
+                }
+                contentDiv.innerHTML = html;
+            } else if (project.sections) {
+                let html = '';
+                project.sections.forEach(section => {
+                    html += `
+                        <div style="margin-bottom: 3rem;">
+                            <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--text-main);">${section.title}</h3>
+                            <p style="font-size: 1rem; color: var(--text-light); line-height: 1.8; white-space: pre-line;">${section.content}</p>
+                        </div>
+                    `;
+                });
+                contentDiv.innerHTML = html;
+
+                // Initialize Showcase Layout for m1 (Process Images)
+                if (project.showcase) {
+                    let processHtml = '';
+                    project.showcase.forEach((item, index) => {
+                        if (item.type === 'process') {
+                            processHtml += `
+                                <div style="text-align: center; margin: 5rem 0 2rem;">
+                                    <img src="${item.img}" style="max-width: 90%; height: auto; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); display: block; margin: 0 auto;">
+                                </div>
+                            `;
+                        }
+                    });
+                    if (processHtml) {
+                        contentDiv.insertAdjacentHTML('beforeend', processHtml);
+                    }
+                }
+
+                // Initialize Number Card Carousel for m1 (at the bottom)
+                if (project.gallery) {
+                    const carouselHtml = `
+                        <div class="number-carousel-container" id="numberCarousel">
+                            <div class="number-carousel-track" id="numberTrack"></div>
+                        </div>
+                    `;
+                    contentDiv.insertAdjacentHTML('beforeend', carouselHtml);
+                    
+                    const track = document.getElementById('numberTrack');
+                    const cards = project.gallery;
+                    
+                    // Create cards (duplicate for seamless infinite scroll)
+                    cards.forEach((src, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'number-card';
+                        card.innerHTML = `<img src="${src}" alt="Design ${index + 1}">`;
+                        track.appendChild(card);
+                    });
+                    
+                    // Duplicate cards for seamless loop
+                    cards.forEach((src, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'number-card';
+                        card.innerHTML = `<img src="${src}" alt="Design ${index + 1}">`;
+                        track.appendChild(card);
+                    });
+                }
+            } else if (project.items) {
+                let html = '';
+                // Add custom section titles for p7
+                if (id === 'p7') {
+                    html += `<h3 style="font-size: 1.5rem; font-weight: 600; margin: 2rem 0 1rem; color: var(--text-main);">展板</h3>`;
+                    html += `<div class="horizontal-grid">`;
+                }
+
+                project.items.forEach((item, index) => {
+                    const itemHtml = `
+                        <div class="showcase-item">
+                            <img src="${item.img}" alt="${item.title}">
+                            ${item.desc ? `<div class="item-intro"><h3>${item.title}</h3><p>${item.desc}</p></div>` : ''}
+                        </div>
+                    `;
+                    
+                    if (id === 'p7') {
+                        html += itemHtml;
+                        // Close the horizontal grid after the second item
+                        if (index === 1) {
+                            html += `</div>`;
+                            html += `<h3 style="font-size: 1.5rem; font-weight: 600; margin: 4rem 0 1rem; color: var(--text-main);">展示</h3>`;
+                        }
+                    } else {
+                        html += itemHtml;
+                    }
+                });
+                contentDiv.innerHTML = html;
+
+                // Initialize 3D Ring Carousel for p7
+                if (id === 'p7' && project.gallery) {
+                    const carouselHtml = `
+                        <div class="ring-carousel-wrapper" id="ringCarousel">
+                            <div class="ring-track" id="ringTrack"></div>
+                            <button class="view-toggle" id="viewToggle">Tilt View</button>
+                        </div>
+                    `;
+                    contentDiv.insertAdjacentHTML('beforeend', carouselHtml);
+                    
+                    const track = document.getElementById('ringTrack');
+                    const images = project.gallery;
+                    const radius = 350;
+                    const angleStep = 360 / images.length;
+                    
+                    images.forEach((src, index) => {
+                        const item = document.createElement('div');
+                        item.className = 'ring-item';
+                        const angle = index * angleStep;
+                        item.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
+                        item.innerHTML = `<img src="${src}" alt="Lantern ${index + 1}">`;
+                        track.appendChild(item);
+                    });
+                    
+                    // View Toggle
+                    const toggleBtn = document.getElementById('viewToggle');
+                    toggleBtn.addEventListener('click', () => {
+                        track.classList.toggle('tilted');
+                        toggleBtn.textContent = track.classList.contains('tilted') ? 'Flat View' : 'Tilt View';
+                    });
+                }
+            } else {
+                contentDiv.innerHTML = `<div class="showcase-item"><img src="${project.img}" alt="${project.title}"></div>`;
+            }
+        }
+    </script>
+</body>
+</html>

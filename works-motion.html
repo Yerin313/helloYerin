@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motion & Dynamic Effects - Yerin Jiang</title>
+    <style>
+        :root { --primary-color: #6A0DAD; --bg-color: #ffffff; --text-main: #1a1a1a; --text-light: #555555; --card-shadow: 0 8px 30px rgba(0,0,0,0.04); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            color: var(--text-main); 
+            line-height: 1.7; 
+            background: linear-gradient(180deg, #e8e6f0 0%, #fff9e6 45%, #d8d0f0 100%); 
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 背景浮动光斑 */
+        .floating-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: -1;
+            animation: orbFloat 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #e8e6f0 0%, transparent 70%);
+            top: -10%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #fff9e6 0%, transparent 70%);
+            bottom: -5%;
+            right: -5%;
+            animation-delay: 7s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            50% {
+                transform: translate(50px, -50px) scale(1.2);
+            }
+        }
+        nav { position: fixed; top: 0; width: 100%; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); z-index: 1000; padding: 1.2rem 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.03); }
+        .page-nav-home { position: fixed; top: 1.5rem; left: 8%; font-size: 0.9rem; font-weight: 600; color: var(--text-light); text-decoration: none; z-index: 1001; transition: color 0.3s; }
+        .page-nav-home:hover { color: var(--primary-color); }
+        .side-arrow { position: fixed; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--text-light); text-decoration: none; background: rgba(255,255,255,0.8); border-radius: 50%; transition: all 0.3s; z-index: 1000; }
+        .side-arrow:hover { background: white; color: var(--primary-color); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .arrow-left { left: 2rem; }
+        .arrow-right { right: 2rem; }
+        main { padding-top: 120px; min-height: 100vh; padding-bottom: 5rem; }
+        section { padding: 2rem 10%; max-width: 1200px; margin: 0 auto; }
+        .section-header { 
+            margin-bottom: 4rem; 
+            text-align: center;
+            position: relative;
+        }
+
+        /* 标题入场动画 */
+        .section-title { 
+            font-size: 2.5rem; 
+            font-weight: 700; 
+            letter-spacing: -1px; 
+            margin-bottom: 1rem;
+            opacity: 0;
+            animation: titleSlideDown 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s forwards;
+        }
+
+        @keyframes titleSlideDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .back-link { color: var(--text-light); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+        .back-link:hover { color: var(--primary-color); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; }
+        .project-card { 
+            background: white; 
+            border-radius: 20px; 
+            overflow: hidden; 
+            box-shadow: var(--card-shadow); 
+            transition: transform 0.4s; 
+            cursor: pointer; 
+            border: 1px solid rgba(0,0,0,0.02);
+            opacity: 0;
+            animation: cardFadeUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 卡片依次入场 */
+        .project-card:nth-child(1) { animation-delay: 0.5s; }
+        .project-card:nth-child(2) { animation-delay: 0.7s; }
+        .project-card:nth-child(3) { animation-delay: 0.9s; }
+
+        @keyframes cardFadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .project-card:hover { 
+            transform: translateY(-8px); 
+        }
+        .project-img { width: 100%; height: 240px; object-fit: cover; background: transparent; }
+        .card-content { 
+            padding: 2rem;
+            opacity: 0;
+            animation: contentFadeIn 0.6s ease-out forwards;
+        }
+
+        .project-card:nth-child(1) .card-content { animation-delay: 0.7s; }
+        .project-card:nth-child(2) .card-content { animation-delay: 0.9s; }
+        .project-card:nth-child(3) .card-content { animation-delay: 1.1s; }
+
+        @keyframes contentFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-title { 
+            font-size: 1.25rem; 
+            font-weight: 700; 
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .project-card:hover .card-title {
+            transform: translateX(5px);
+        }
+
+        .card-desc { 
+            font-size: 0.9rem; 
+            color: var(--text-light); 
+            line-height: 1.6;
+            transition: color 0.3s ease;
+        }
+
+        .project-card:hover .card-desc {
+            color: var(--text-main);
+        }
+
+        /* Special Card Style - 渐变流动 */
+        .highlight-m1 {
+            background: linear-gradient(270deg, #23170d, #c47a36, #f7d25a, #c47a36) !important;
+            background-size: 400% 400% !important;
+            border-radius: 24px !important;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,255,0.15) !important;
+            animation: gradientFlow 8s ease infinite, cardFadeUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .highlight-m1:hover {
+            transform: translateY(-10px) !important;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.2) !important;
+        }
+        .highlight-m1 .card-title { color: #2e1f12; }
+        .highlight-m1 .card-desc { color: #4a3b2a; }
+        .highlight-m1 .project-img { opacity: 0; }
+
+        /* Macaron Pink-Blue Card Style - 渐变流动 */
+        .highlight-m2 {
+            background: linear-gradient(270deg, #ffb3c6, #b3e5fc, #ffb3c6) !important;
+            background-size: 400% 400% !important;
+            border-radius: 24px !important;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.12), inset 0 0 0 1px rgba(255,255,255,0.3) !important;
+            animation: gradientFlow 10s ease infinite, cardFadeUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+        }
+
+        .highlight-m2:hover {
+            transform: translateY(-10px) !important;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.15), inset 0 0 0 1px rgba(255,255,255,0.35) !important;
+        }
+        .highlight-m2 .card-title { color: #2c1a2e; }
+        .highlight-m2 .card-desc { color: #4a3550; }
+        .highlight-m2 .project-img { opacity: 0; }
+
+        /* Macaron Pink-Orange Card Style - 渐变流动 */
+        .highlight-m3 {
+            background: linear-gradient(270deg, #FF85C0, #FF7875, #FF9C6E, #FF7875) !important;
+            background-size: 400% 400% !important;
+            border-radius: 24px !important;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.12), inset 0 0 0 1px rgba(255,255,255,0.3) !important;
+            animation: gradientFlow 9s ease infinite, cardFadeUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+        }
+
+        .highlight-m3:hover {
+            transform: translateY(-10px) !important;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.15), inset 0 0 0 1px rgba(255,255,255,0.35) !important;
+        }
+        .highlight-m3 .card-title { color: #331818; }
+        .highlight-m3 .card-desc { color: #523030; }
+        .highlight-m3 .project-img { opacity: 0; }
+    </style>
+</head>
+<body>
+    <!-- 背景浮动光斑 -->
+    <div class="floating-orb orb-1"></div>
+    <div class="floating-orb orb-2"></div>
+
+    <nav>
+        <a href="index.html" class="page-nav-home">← Home</a>
+    </nav>
+    <a href="works-poster.html" class="side-arrow arrow-left">←</a>
+    <a href="works-video.html" class="side-arrow arrow-right">→</a>
+
+    <main>
+        <section>
+            <div class="section-header">
+                <h1 class="section-title">Motion & Dynamic Effects</h1>
+                <a href="works.html" class="back-link">← Back to Categories</a>
+            </div>
+            <div class="grid">
+                <!-- Motion Project 1 -->
+                <a href="project-detail.html?id=m1" class="project-card highlight-m1" style="text-decoration: none; color: inherit; display: block;">
+                    <img src="https://via.placeholder.com/400x300/ff6b35/ffffff?text=Deconstructed+Lantern" class="project-img">
+                    <div class="card-content">
+                        <h3 class="card-title">Deconstructed Lantern: Dynamic Reassembly</h3>
+                        <p class="card-desc">Deconstructing traditional lantern elements, reassembled into unique designs via interactive generative motion.</p>
+                    </div>
+                </a>
+
+                <!-- Motion Project 2 -->
+                <a href="project-detail.html?id=m2" class="project-card highlight-m2" style="text-decoration: none; color: inherit; display: block;">
+                    <img src="https://via.placeholder.com/400x300/9c27b0/ffffff?text=Natural+Quadrant" class="project-img">
+                    <div class="card-content">
+                        <h3 class="card-title">Natural Quadrant</h3>
+                        <p class="card-desc">Exploring nature’s elements through neon gradients, fluid motion, and interactive design.</p>
+                    </div>
+                </a>
+
+                <!-- Motion Project 3 -->
+                <a href="project-detail.html?id=m3" class="project-card highlight-m3" style="text-decoration: none; color: inherit; display: block;">
+                    <img src="https://via.placeholder.com/400x300/2196f3/ffffff?text=Four+Seasons+Interactive" class="project-img">
+                    <div class="card-content">
+                        <h3 class="card-title">Four Seasons Interactive Installation</h3>
+                        <p class="card-desc">An Arduino-powered project that brings the four seasons to life through light, sound, and touch interactions.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
